@@ -1,22 +1,16 @@
-# 🛡️ SOC Sentinel — AI-Assisted Security Operations Center
+# 🛡️ SOC Sentinel — Rule-Based Security Operations Center
 
 SOC Sentinel is a portfolio-ready mini Security Operations Center (SOC) platform built with FastAPI, SQLite, SQLAlchemy, JWT authentication, a rule-based threat detection engine, and a responsive JavaScript dashboard.
 
 ## Features
 
-- Secure login with JWT + bcrypt password hashing
-- Analyst/Admin roles
+- Secure login with JWT + PBKDF2-SHA256 password hashing
 - Security event ingestion
 - Rule-based brute-force, port-scan, suspicious-request and privilege-escalation detection
 - Alert severity and status workflow
-- Incident management
 - Dashboard analytics
-- Log/CSV upload and parsing
-- IP intelligence placeholder service
-- AI-assisted alert explanation abstraction
+- Local IPv4 and IPv6 scope classification. This does not provide reputation data.
 - API documentation via FastAPI/OpenAPI
-- Security headers, CORS configuration, request-rate limiting
-- Automated tests and GitHub Actions
 - Docker + Docker Compose
 
 ## Quick start
@@ -37,17 +31,12 @@ source .venv/bin/activate
 
 ### 2. Install dependencies
 ```bash
-pip install -r backend/requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-### 3. Configure environment
-```bash
-copy .env.example .env
-```
-On macOS/Linux:
-```bash
-cp .env.example .env
-```
+### 3. Local configuration
+
+Set SECRET_KEY to a unique private value in your process environment. DATABASE_URL defaults to local SQLite. Use synthetic data only. The bundled demo account makes this setup unsuitable for public access.
 
 ### 4. Start the API
 ```bash
@@ -69,30 +58,9 @@ The demo account is created automatically on first startup. Change it before any
 docker compose up --build
 ```
 
-## Project structure
+## Implementation
 
-```text
-soc-sentinel/
-├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   ├── core/
-│   │   ├── detection/
-│   │   ├── models/
-│   │   ├── schemas/
-│   │   ├── services/
-│   │   ├── static/
-│   │   └── main.py
-│   ├── tests/
-│   └── requirements.txt
-├── data/
-├── docs/
-├── .github/workflows/ci.yml
-├── Dockerfile
-├── docker-compose.yml
-├── .env.example
-└── README.md
-```
+The API, database models, detection rules and embedded dashboard live in `backend/app/main.py`. Submit synthetic events from the dashboard and compare alert status before and after triage. Check the API and local IP classification with `python -m pytest tests/test_scope.py` from the repository root.
 
 ## Security notes
 
