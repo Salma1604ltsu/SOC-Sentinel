@@ -169,8 +169,16 @@ def events(_:User=Depends(current_user), s:Session=Depends(db)):
 
 @app.get("/api/ip/{ip}")
 def ip_intel(ip:str, _:User=Depends(current_user)):
-    private=ip.startswith(("10.","192.168.","172.16.","127."))
-    return {"ip":ip,"classification":"private/internal" if private else "external/unknown","reputation":"demo placeholder","note":"Connect a vetted threat-intelligence provider for production use."}
+    from ipaddress import ip_address
+    try:
+        address = ip_address(ip)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Enter an IPv4 or IPv6 address") from exc
+    scope = next((name for name in ("unspecified", "loopback", "multicast", "link_local",
+                                    "reserved", "private", "global")
+                  if getattr(address, "is_" + name)), "other")
+    return {"ip": str(address), "version": address.version, "classification": scope,
+            "reputation": None, "note": "Local address scope only. No reputation lookup."}
 
 HTML = """<!doctype html>
 <html lang="en">
@@ -273,7 +281,7 @@ table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:left;
 
 <main id="app" class="hidden">
   <div class="dashboard-head">
-    <div><h1>Security Operations Dashboard</h1><div class="muted">AI-assisted event monitoring and alert triage</div></div>
+    <div><h1>Security Operations Dashboard</h1><div class="muted">Rule-based event monitoring and alert triage</div></div>
   </div>
   <div class="grid">
     <div class="card">Events<div id="events" class="metric">0</div></div>
