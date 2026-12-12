@@ -1,7 +1,7 @@
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Literal
 
 from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -69,7 +69,7 @@ class EventIn(BaseModel):
     message: str = ""
 
 class AlertStatus(BaseModel):
-    status: str
+    status: Literal["open", "investigating", "resolved"]
 
 def db():
     s=SessionLocal()
@@ -298,7 +298,7 @@ table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:left;
       <p><input id="message" placeholder="Message / request details / suspicious URL path"></p><button>Analyze Event</button>
     </form>
   </div>
-  <div class="card" style="margin-top:18px"><h2>Alert Queue</h2><table><thead><tr><th>Severity</th><th>Category</th><th>Title</th><th>Source</th><th>Status</th><th>Action</th></tr></thead><tbody id="alerts"></tbody></table></div>
+  <div class="card" style="margin-top:18px"><h2>Alert Queue</h2><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Alert table"><table><thead><tr><th>Severity</th><th>Category</th><th>Title</th><th>Source</th><th>Status</th><th>Action</th></tr></thead><tbody id="alerts"></tbody></table></div></div>
 </main>
 
 <script>
@@ -330,3 +330,4 @@ if(tok)show();
 </script>
 </body>
 </html>"""
+
