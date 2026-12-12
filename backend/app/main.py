@@ -309,7 +309,20 @@ function togglePassword(){let p=$('password'),b=document.querySelector('.toggle'
 function show(){$('login').classList.add('hidden');$('appbar').classList.remove('hidden');$('app').classList.remove('hidden');refresh()}
 async function login(e){e.preventDefault();$('err').textContent='';try{let r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value,password:$('password').value})});let d=await r.json();if(!r.ok)throw Error(d.detail||'Invalid credentials');tok=d.access_token;localStorage.setItem('soc_token',tok);show()}catch(x){$('err').textContent=x.message}}
 function logout(){localStorage.removeItem('soc_token');location.reload()}
-async function refresh(){try{let d=await api('/api/dashboard');$('events').textContent=d.events;$('open').textContent=d.open_alerts;$('critical').textContent=d.critical;$('high').textContent=d.high;let a=await api('/api/alerts');$('alerts').innerHTML=a.map(x=>'<tr><td>'+x.severity+'</td><td>'+x.category+'</td><td>'+x.title+'</td><td>'+x.source_ip+'</td><td>'+x.status+'</td><td><button onclick="closeAlert('+x.id+')">Resolve</button></td></tr>').join('')}catch(e){localStorage.removeItem('soc_token');location.reload()}}
+async function refresh(){try{let d=await api('/api/dashboard');$('events').textContent=d.events;$('open').textContent=d.open_alerts;$('critical').textContent=d.critical;$('high').textContent=d.high;let a=await api('/api/alerts');const rows=a.map(alert=>{
+    const row=document.createElement('tr');
+    for(const key of ['severity','category','title','source_ip','status']){
+      const cell=row.insertCell();
+      cell.textContent=alert[key]??'';
+    }
+    const button=document.createElement('button');
+    button.textContent=alert.status==='resolved'?'Resolved':'Resolve';
+    button.disabled=alert.status==='resolved';
+    button.addEventListener('click',()=>closeAlert(alert.id));
+    row.insertCell().append(button);
+    return row;
+  });
+  $('alerts').replaceChildren(...rows)}catch(e){localStorage.removeItem('soc_token');location.reload()}}
 async function closeAlert(id){await api('/api/alerts/'+id+'/status',{method:'POST',body:JSON.stringify({status:'resolved'})});refresh()}
 function targetKind(v){return /^(https?:\\/\\/|www\\.)/i.test(v)?'url':'ip_or_host'}
 async function sendEvent(e){e.preventDefault();let target=$('ip').value.trim();if(!target){$('ip').focus();return}let d=await api('/api/events',{method:'POST',body:JSON.stringify({source_ip:target,event_type:$('type').value,status:$('status').value,action:$('action').value,message:$('message').value+' [target_type:'+targetKind(target)+']'})});alert(d.detected?'Threat detected and alert created.':'Event ingested.');refresh()}
