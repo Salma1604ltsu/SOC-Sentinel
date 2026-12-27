@@ -185,122 +185,75 @@ HTML = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18">
 <title>SOC Sentinel | Security Operations Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#050b14;color:#eaf2ff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 20% 20%,rgba(56,189,248,.13),transparent 32%),radial-gradient(circle at 85% 80%,rgba(99,102,241,.12),transparent 30%);pointer-events:none}
-.topbar{height:68px;padding:0 34px;border-bottom:1px solid #17283b;background:rgba(5,11,20,.82);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
-.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:1.8px}.shield{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#22d3ee,#6366f1);color:#03101a;font-weight:1000}.brand span{color:#5ee7ff}
-.top-status{font-size:12px;color:#86a0b9;display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;border-radius:50%;background:#35e58b;box-shadow:0 0 12px #35e58b}
-.login-wrap{min-height:calc(100vh - 68px);display:grid;place-items:center;padding:42px 20px;position:relative;z-index:1}
-.login-card{width:min(440px,100%);background:rgba(10,22,37,.88);border:1px solid #1d3852;border-radius:24px;padding:36px;box-shadow:0 30px 90px rgba(0,0,0,.42)}
-.kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#5ee7ff;font-weight:800;margin-bottom:10px}
-h1{font-size:30px;margin:0 0 9px}.subtitle{color:#8fa6bd;line-height:1.6;margin:0 0 28px;font-size:14px}
-.field{margin-bottom:17px}.field label{display:block;font-size:12px;color:#a9bbcd;font-weight:700;margin:0 0 8px}
-.input-wrap{position:relative}.input-wrap input{padding-right:44px}
-input{width:100%;background:#071321;color:#f4f8ff;border:1px solid #29445d;border-radius:11px;padding:13px 14px;outline:none;font-size:14px;transition:.2s}
-input:focus{border-color:#36c9ef;box-shadow:0 0 0 3px rgba(54,201,239,.11)}
-.toggle{position:absolute;right:8px;top:7px;border:0;background:transparent;color:#7791aa;padding:7px;cursor:pointer;font-size:12px}
-.signin{width:100%;border:0;border-radius:11px;padding:13px;background:linear-gradient(135deg,#36d5f2,#6375ff);color:#04101a;font-weight:900;cursor:pointer;transition:.2s;box-shadow:0 8px 24px rgba(54,201,239,.18)}
-.signin:hover{transform:translateY(-1px);filter:brightness(1.06)}
-.err{min-height:18px;color:#ff7182;font-size:12px;margin:12px 0 0;text-align:center}
-.demo{margin-top:20px;padding:14px;border:1px solid #20384f;background:#081522;border-radius:12px;font-size:12px;color:#8198ae;line-height:1.6}
-.demo strong{color:#dce9f5}.demo button{margin-top:9px;width:100%;background:#102438;color:#9bdff0;border:1px solid #254c66;border-radius:9px;padding:9px;cursor:pointer;font-weight:700}
-
-.cyber-bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:#030913}
-.cyber-grid{position:absolute;inset:-30%;background-image:linear-gradient(rgba(54,213,242,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(99,117,255,.075) 1px,transparent 1px);background-size:55px 55px;transform:perspective(500px) rotateX(58deg) translateY(15%);transform-origin:center;animation:gridMove 16s linear infinite}
-@keyframes gridMove{0%{transform:perspective(500px) rotateX(58deg) translateY(0)}100%{transform:perspective(500px) rotateX(58deg) translateY(55px)}}
-.orb{position:absolute;border-radius:50%;filter:blur(1px);opacity:.38;animation:float 9s ease-in-out infinite}
-.orb.one{width:280px;height:280px;left:8%;top:12%;background:radial-gradient(circle,rgba(34,211,238,.32),transparent 68%)}
-.orb.two{width:360px;height:360px;right:4%;bottom:5%;background:radial-gradient(circle,rgba(99,102,241,.28),transparent 68%);animation-delay:-3s}
-.orb.three{width:180px;height:180px;right:28%;top:10%;background:radial-gradient(circle,rgba(56,189,248,.18),transparent 68%);animation-delay:-6s}
-@keyframes float{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-24px,0) scale(1.06)}}
-.scanline{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(94,231,255,.35),transparent);box-shadow:0 0 18px rgba(94,231,255,.25);animation:scan 6s linear infinite}
-@keyframes scan{0%{top:-5%}100%{top:105%}}
-.particle{position:absolute;width:3px;height:3px;border-radius:50%;background:#62e7ff;box-shadow:0 0 10px #62e7ff;animation:drift linear infinite}
-.p1{left:12%;top:70%;animation-duration:11s}.p2{left:27%;top:30%;animation-duration:14s;animation-delay:-4s}.p3{left:72%;top:65%;animation-duration:12s;animation-delay:-7s}.p4{left:86%;top:22%;animation-duration:15s;animation-delay:-2s}.p5{left:55%;top:80%;animation-duration:13s;animation-delay:-5s}
-@keyframes drift{0%{transform:translateY(35px);opacity:0}20%{opacity:.8}80%{opacity:.8}100%{transform:translateY(-180px);opacity:0}}
-.login-wrap{position:relative;z-index:1}
-.login-card{background:rgba(6,17,30,.78);backdrop-filter:blur(18px);box-shadow:0 0 0 1px rgba(94,231,255,.08),0 30px 100px rgba(0,0,0,.55),0 0 55px rgba(54,213,242,.08)}
-.cyber-tag{display:inline-flex;align-items:center;gap:7px;margin-bottom:16px;padding:6px 10px;border:1px solid #23485f;border-radius:999px;background:rgba(13,38,55,.65);color:#78eaff;font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
-.cyber-tag i{width:6px;height:6px;border-radius:50%;background:#35e58b;box-shadow:0 0 10px #35e58b}
-.security-lines{display:flex;gap:14px;margin-top:22px;color:#5e7891;font-size:10px;letter-spacing:.5px}.security-lines span{display:flex;align-items:center;gap:5px}.security-lines b{color:#36d5f2}
-.secure{margin-top:18px;text-align:center;color:#5f7890;font-size:11px}
-.hidden{display:none}
-main{max-width:1200px;margin:auto;padding:30px;position:relative;z-index:1}
-.dashboard-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:22px}.dashboard-head h1{font-size:28px}.muted{color:#8ea3bb;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:#0b1929;border:1px solid #203852;border-radius:15px;padding:20px}.metric{font-size:32px;font-weight:900;margin-top:6px}.danger{color:#ff6b7a}
-button{font-family:inherit}.logout{background:#102438;color:#b7cbe0;border:1px solid #29445d;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
-.card input{background:#071321}.card button:not(.logout){background:#5ee7ff;border:0;border-radius:8px;padding:10px 14px;font-weight:800;cursor:pointer}
-table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:left;padding:12px;border-bottom:1px solid #203852;font-size:13px}th{color:#7f97ad;font-size:11px;text-transform:uppercase;letter-spacing:.7px}
-@media(max-width:800px){.grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}.topbar{padding:0 18px}.login-card{padding:28px}main{padding:20px}}
-@media(max-width:520px){.grid{grid-template-columns:1fr}.top-status{display:none}}
+:root{color-scheme:dark;--bg:#080d18;--panel:#101827;--panel2:#141f30;--line:#243247;--muted:#8998ad;--text:#edf4ff;--cyan:#49d8e8;--blue:#7192ff;--green:#44d49a;--red:#ff647c;--amber:#f5b85c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer}
+.topbar{height:72px;padding:0 34px;border-bottom:1px solid var(--line);background:#0c1422;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3}
+.brand{display:flex;align-items:center;gap:12px;font:700 15px 'Space Grotesk';letter-spacing:1.4px}.shield{height:38px;width:38px;border-radius:12px;background:linear-gradient(145deg,#49d8e8,#718cff);display:grid;place-items:center;color:#08111c;font-size:19px}.brand span{color:var(--cyan)}
+.top-status,.status-pill{display:inline-flex;align-items:center;gap:9px;color:#9eafc4;font-size:12px}.dot{height:7px;width:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #44d49a}
+.hidden{display:none!important}
+.login-wrap{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:38px 18px;background:radial-gradient(ellipse at 18% 15%,#152940 0,transparent 38%),radial-gradient(ellipse at 85% 80%,#171c38 0,transparent 34%)}
+.login-card{width:min(450px,100%);padding:38px;background:rgba(16,24,39,.96);border:1px solid #2b3b53;border-radius:22px;box-shadow:0 28px 90px #0008}
+.cyber-tag{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:99px;background:#102b35;color:#80e6ef;font-size:10px;letter-spacing:1.1px;font-weight:700;text-transform:uppercase;margin-bottom:22px}.cyber-tag i{height:7px;width:7px;background:var(--green);border-radius:50%}
+.kicker{color:var(--cyan);font-weight:700;letter-spacing:1.7px;text-transform:uppercase;font-size:11px;margin-bottom:10px}h1,h2,h3,p{margin-top:0}h1{font:600 29px 'Space Grotesk';margin-bottom:9px}.subtitle,.muted{color:var(--muted);font-size:13px;line-height:1.65}.field{margin:19px 0}.field label{display:block;color:#b8c6d9;font-size:11px;font-weight:700;margin-bottom:8px;letter-spacing:.5px}
+input{width:100%;padding:13px 14px;border:1px solid #34445c;background:#0a1220;border-radius:10px;color:var(--text);outline:0}input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #49d8e81c}
+.input-wrap{position:relative}.input-wrap input{padding-right:62px}.toggle{position:absolute;right:9px;top:8px;background:none;border:0;color:#91a7c0;font-size:11px;padding:7px}
+.signin,.primary{border:0;border-radius:10px;background:linear-gradient(110deg,#49d8e8,#7491ff);color:#07111c;font-weight:800;padding:13px 17px}.signin{width:100%;margin-top:4px}.signin:hover,.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.err{color:var(--red);font-size:12px;min-height:20px;text-align:center;margin-top:10px}.demo{margin-top:20px;padding:14px;background:#0c1b2a;border:1px solid #2a3d52;border-radius:12px;color:#9baec3;font-size:12px;line-height:1.6}.demo strong{color:#e5f0ff}.demo button{width:100%;margin-top:10px;padding:9px;background:#16283c;border:1px solid #35516a;border-radius:8px;color:#a8deeb;font-weight:700}.security-lines{display:flex;justify-content:center;gap:18px;margin-top:19px;color:#8496ac;font-size:11px}.security-lines b{color:var(--cyan)}.secure{text-align:center;color:#657990;font-size:11px;margin-top:15px}
+#appbar{position:sticky;top:0}.logout{border:1px solid #34465e;background:#172438;color:#d6e2f1;border-radius:9px;padding:9px 14px;font-weight:700}
+main{max-width:1440px;margin:auto;padding:32px 36px 60px}.dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:25px}.dashboard-head h1{font-size:27px;margin:0 0 5px}.head-right{display:flex;align-items:center;gap:12px}.live-label{color:#8fa3ba;font-size:11px;display:flex;align-items:center;gap:8px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:linear-gradient(145deg,#121d2d,#0f1928);border:1px solid var(--line);border-radius:15px;padding:19px;min-width:0;box-shadow:0 8px 25px #00000012}
+.metric-card{position:relative;overflow:hidden}.metric-top{display:flex;justify-content:space-between;align-items:center;color:#aab8ca;font-size:12px}.metric-icon{height:34px;width:34px;border-radius:10px;display:grid;place-items:center;background:#203345;color:var(--cyan);font-size:16px}.metric{font:700 32px 'Space Grotesk';margin-top:16px;letter-spacing:-1px}.metric-note{font-size:11px;color:#7f91a8;margin-top:3px}.metric-card.alert .metric-icon{background:#3c202d;color:var(--red)}.metric-card.high .metric-icon{background:#352c1c;color:var(--amber)}
+.section-title{font:600 15px 'Space Grotesk';margin:0}.section-sub{color:var(--muted);font-size:11px;margin-top:5px}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.85fr);gap:16px;margin-top:16px}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.queue-count{font-size:11px;color:#a8b7c9;background:#1a293c;padding:6px 9px;border-radius:7px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}th{text-align:left;color:#8293aa;font-size:10px;letter-spacing:.8px;text-transform:uppercase;padding:11px 10px;border-bottom:1px solid #2b394d}td{font-size:12px;padding:13px 10px;border-bottom:1px solid #202e42;color:#d7e2f0}tbody tr:hover{background:#ffffff05}tbody tr:last-child td{border-bottom:0}
+.severity,.state{display:inline-flex;align-items:center;border-radius:6px;padding:5px 8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}.severity.critical{color:#ff8797;background:#48222f}.severity.high{color:#ffd18a;background:#45351f}.severity.medium{color:#8fceff;background:#203b53}.severity.low{color:#8bdbb9;background:#1e3a35}.state.open{color:#ff9eaa;background:#402632}.state.investigating{color:#ffd18a;background:#44351f}.state.resolved{color:#83d9b3;background:#1c3b32}
+.action-btn{border:1px solid #3b566e;background:#17293d;border-radius:7px;color:#a9e7ee;font-size:10px;font-weight:700;padding:7px 10px}.action-btn:disabled{color:#6d9c86;background:#1b302d;border-color:#29483f;cursor:default}
+.form-card{margin-top:16px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.form-grid input{min-width:0}.form-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px}.form-footer .muted{font-size:11px}.primary{font-size:12px;padding:11px 15px}
+.activity-card{margin-top:16px}.activity-list{display:grid;gap:0}.activity-item{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-top:1px solid #223046}.activity-bullet{height:8px;width:8px;border-radius:50%;background:var(--cyan);margin-top:5px;box-shadow:0 0 9px #49d8e866}.activity-copy{font-size:12px;color:#d2deed;line-height:1.45}.activity-copy small{display:block;color:#8293aa;font-size:10px;margin-top:3px}.empty{text-align:center;color:#8193aa;padding:28px 12px;font-size:12px}
+@media(max-width:900px){main{padding:25px 20px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.topbar{height:64px;padding:0 16px}.top-status{font-size:10px}main{padding:22px 14px 40px}.grid{gap:10px}.card{padding:15px}.metric{font-size:27px}.dashboard-head{align-items:flex-start;flex-direction:column}.head-right{width:100%;justify-content:space-between}.form-grid{grid-template-columns:1fr}.login-card{padding:27px 22px}.security-lines{gap:12px}}
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand"><div class="shield">S</div><div>SOC <span>SENTINEL</span></div></div>
-  <div class="top-status"><i class="dot"></i> SOC SYSTEM ONLINE</div>
-</header>
-
-<div class="cyber-bg" aria-hidden="true"><div class="cyber-grid"></div><div class="orb one"></div><div class="orb two"></div><div class="orb three"></div><div class="scanline"></div><i class="particle p1"></i><i class="particle p2"></i><i class="particle p3"></i><i class="particle p4"></i><i class="particle p5"></i></div><section id="login" class="login-wrap">
-  <div class="login-card">
-    <div class="cyber-tag"><i></i> Secure SOC Access</div><div class="kicker">Security Operations Center</div>
-    <h1>Welcome back</h1>
-    <p class="subtitle">Sign in to monitor security events, investigate alerts, and manage incident response.</p>
-    <form onsubmit="login(event)">
-      <div class="field">
-        <label for="email">WORK EMAIL</label>
-        <input id="email" type="email" autocomplete="username" placeholder="analyst@soc.local" required>
-      </div>
-      <div class="field">
-        <label for="password">PASSWORD</label>
-        <div class="input-wrap">
-          <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-          <button type="button" class="toggle" onclick="togglePassword()">SHOW</button>
-        </div>
-      </div>
-      <button class="signin" type="submit">Sign in to SOC Sentinel</button>
-      <div id="err" class="err"></div>
-    </form>
-    <div class="demo">
-      <strong>Demo analyst account</strong><br>
-      Use the preconfigured local analyst account for portfolio demonstrations.
-      <button type="button" onclick="fillDemo()">Use demo credentials</button>
-    </div>
-    <div class="security-lines"><span>◉ <b>24/7</b> Monitoring</span><span>◉ <b>JWT</b> Protected</span></div><div class="secure">🔒 Authenticated access · SOC Sentinel</div>
-  </div>
-</section>
-
-<header id="appbar" class="topbar hidden">
-  <div class="brand"><div class="shield">S</div><div>SOC <span>SENTINEL</span></div></div>
-  <button class="logout" onclick="logout()">Logout</button>
-</header>
-
+<header class="topbar"><div class="brand"><div class="shield">✦</div><div>SOC <span>SENTINEL</span></div></div><div class="top-status"><i class="dot"></i> SYSTEM ONLINE</div></header>
+<section id="login" class="login-wrap"><div class="login-card">
+<div class="cyber-tag"><i></i> Secure SOC Access</div><div class="kicker">Security Operations Center</div>
+<h1>Welcome back, analyst</h1><p class="subtitle">Sign in to monitor security events, investigate alerts, and manage incident response.</p>
+<form onsubmit="login(event)"><div class="field"><label for="email">WORK EMAIL</label><input id="email" type="email" autocomplete="username" placeholder="analyst@soc.local" required></div>
+<div class="field"><label for="password">PASSWORD</label><div class="input-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="toggle" onclick="togglePassword()">SHOW</button></div></div>
+<button class="signin" type="submit">Sign in to SOC Sentinel</button><div id="err" class="err"></div></form>
+<div class="demo"><strong>Demo analyst account</strong><br>Use the preconfigured local analyst account for portfolio demonstrations.<button type="button" onclick="fillDemo()">Fill demo credentials</button></div>
+<div class="security-lines"><span>◉ <b>24/7</b> Monitoring</span><span>◉ <b>JWT</b> Protected</span></div><div class="secure">Authenticated access · SOC Sentinel</div>
+</div></section>
+<header id="appbar" class="topbar hidden"><div class="brand"><div class="shield">✦</div><div>SOC <span>SENTINEL</span></div></div><div class="head-right"><span class="live-label"><i class="dot"></i> LIVE MONITORING</span><button class="logout" onclick="logout()">Logout</button></div></header>
 <main id="app" class="hidden">
-  <div class="dashboard-head">
-    <div><h1>Security Operations Dashboard</h1><div class="muted">Rule-based event monitoring and alert triage</div></div>
-  </div>
-  <div class="grid">
-    <div class="card">Events<div id="events" class="metric">0</div></div>
-    <div class="card">Open Alerts<div id="open" class="metric">0</div></div>
-    <div class="card">Critical<div id="critical" class="metric danger">0</div></div>
-    <div class="card">High<div id="high" class="metric danger">0</div></div>
-  </div>
-  <div class="card" style="margin-top:18px">
-    <h2>Ingest Security Event</h2>
-    <p class="muted">Analyze a security event against an IP address or a URL/domain.</p>
-    <form onsubmit="sendEvent(event)">
-      <div class="row"><input id="ip" placeholder="Target IP or URL (e.g. 192.0.2.10 or https://example.com)" value="192.0.2.10" required><input id="type" placeholder="Event type" value="authentication"></div>
-      <div class="row"><input id="status" placeholder="Status" value="failed"><input id="action" placeholder="Action" value="login"></div>
-      <p><input id="message" placeholder="Message / request details / suspicious URL path"></p><button>Analyze Event</button>
-    </form>
-  </div>
-  <div class="card" style="margin-top:18px"><h2>Alert Queue</h2><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Alert table"><table><thead><tr><th>Severity</th><th>Category</th><th>Title</th><th>Source</th><th>Status</th><th>Action</th></tr></thead><tbody id="alerts"></tbody></table></div></div>
+<div class="dashboard-head"><div><div class="kicker">Overview / Security posture</div><h1>Security Operations Dashboard</h1><div class="muted">Monitor incoming events, prioritize threats, and manage incident response.</div></div><div class="head-right"><span class="live-label"><i class="dot"></i> API CONNECTED</span></div></div>
+<div class="grid">
+<div class="card metric-card"><div class="metric-top">Total events <span class="metric-icon">⌁</span></div><div id="events" class="metric">—</div><div class="metric-note">Events received by the platform</div></div>
+<div class="card metric-card alert"><div class="metric-top">Open alerts <span class="metric-icon">⚑</span></div><div id="open" class="metric">—</div><div class="metric-note">Awaiting analyst triage</div></div>
+<div class="card metric-card high"><div class="metric-top">Critical alerts <span class="metric-icon">✳</span></div><div id="critical" class="metric">—</div><div class="metric-note">Critical severity · open</div></div>
+<div class="card metric-card high"><div class="metric-top">High severity <span class="metric-icon">▲</span></div><div id="high" class="metric">—</div><div class="metric-note">High severity · open</div></div>
+</div>
+<div class="content-grid">
+<section class="card"><div class="card-head"><div><h2 class="section-title">Alert queue</h2><div class="section-sub">Review, investigate, and resolve detected activity.</div></div><span id="queueCount" class="queue-count">0 alerts</span></div>
+<div class="table-wrap"><table><thead><tr><th>Severity</th><th>Category</th><th>Detection</th><th>Source</th><th>Status</th><th>Action</th></tr></thead><tbody id="alerts"><tr><td colspan="6" class="empty">Loading alerts…</td></tr></tbody></table></div>
+</section>
+<section class="card"><div class="card-head"><div><h2 class="section-title">Ingest security event</h2><div class="section-sub">Submit a lab event for rule-based analysis.</div></div></div>
+<form onsubmit="sendEvent(event)"><div class="form-grid"><input id="ip" aria-label="Target IP or URL" placeholder="Target IP / URL" value="192.0.2.10" required><input id="type" aria-label="Event type" placeholder="Event type" value="authentication"></div>
+<div class="form-grid" style="margin-top:11px"><input id="status" aria-label="Event status" placeholder="Status" value="failed"><input id="action" aria-label="Event action" placeholder="Action" value="login"></div>
+<input id="message" aria-label="Event details" style="margin-top:11px" placeholder="Message / request details">
+<div class="form-footer"><span class="muted">Synthetic / authorized lab data only.</span><button class="primary" type="submit">Analyze event →</button></div></form>
+</section>
+</div>
+<section class="card activity-card"><div class="card-head"><div><h2 class="section-title">Analyst activity</h2><div class="section-sub">Latest events submitted to the monitoring platform.</div></div><span class="queue-count">Recent events</span></div><div id="activity" class="activity-list"><div class="empty">Loading recent activity…</div></div></section>
 </main>
-
 <script>
 let tok=localStorage.getItem('soc_token');const $=id=>document.getElementById(id);
 async function api(u,o={}){o.headers={...(o.headers||{}),Authorization:'Bearer '+tok,'Content-Type':'application/json'};let r=await fetch(u,o);let d=await r.json();if(!r.ok)throw Error(d.detail||'Request failed');return d}
@@ -309,23 +262,17 @@ function togglePassword(){let p=$('password'),b=document.querySelector('.toggle'
 function show(){$('login').classList.add('hidden');$('appbar').classList.remove('hidden');$('app').classList.remove('hidden');refresh()}
 async function login(e){e.preventDefault();$('err').textContent='';try{let r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value,password:$('password').value})});let d=await r.json();if(!r.ok)throw Error(d.detail||'Invalid credentials');tok=d.access_token;localStorage.setItem('soc_token',tok);show()}catch(x){$('err').textContent=x.message}}
 function logout(){localStorage.removeItem('soc_token');location.reload()}
-async function refresh(){try{let d=await api('/api/dashboard');$('events').textContent=d.events;$('open').textContent=d.open_alerts;$('critical').textContent=d.critical;$('high').textContent=d.high;let a=await api('/api/alerts');const rows=a.map(alert=>{
-    const row=document.createElement('tr');
-    for(const key of ['severity','category','title','source_ip','status']){
-      const cell=row.insertCell();
-      cell.textContent=alert[key]??'';
-    }
-    const button=document.createElement('button');
-    button.textContent=alert.status==='resolved'?'Resolved':'Resolve';
-    button.disabled=alert.status==='resolved';
-    button.addEventListener('click',()=>closeAlert(alert.id));
-    row.insertCell().append(button);
-    return row;
-  });
-  $('alerts').replaceChildren(...rows)}catch(e){localStorage.removeItem('soc_token');location.reload()}}
-async function closeAlert(id){await api('/api/alerts/'+id+'/status',{method:'POST',body:JSON.stringify({status:'resolved'})});refresh()}
-function targetKind(v){return /^(https?:\\/\\/|www\\.)/i.test(v)?'url':'ip_or_host'}
-async function sendEvent(e){e.preventDefault();let target=$('ip').value.trim();if(!target){$('ip').focus();return}let d=await api('/api/events',{method:'POST',body:JSON.stringify({source_ip:target,event_type:$('type').value,status:$('status').value,action:$('action').value,message:$('message').value+' [target_type:'+targetKind(target)+']'})});alert(d.detected?'Threat detected and alert created.':'Event ingested.');refresh()}
+function badge(value,kind){let el=document.createElement('span');el.className=kind+' '+String(value||'').toLowerCase();el.textContent=value||'unknown';return el}
+function stamp(value){if(!value)return 'Time unavailable';let d=new Date(value);return isNaN(d)?value:d.toLocaleString()}
+async function refresh(){try{let d=await api('/api/dashboard');$('events').textContent=d.events;$('open').textContent=d.open_alerts;$('critical').textContent=d.critical;$('high').textContent=d.high;
+let a=await api('/api/alerts');$('queueCount').textContent=a.length+' alerts';
+if(!a.length){let tr=document.createElement('tr');tr.innerHTML='<td colspan="6" class="empty">No alerts yet. Submit a lab event to get started.</td>';$('alerts').replaceChildren(tr)}else{
+const rows=a.map(alert=>{const row=document.createElement('tr');let sev=row.insertCell();sev.append(badge(alert.severity,'severity'));for(const key of ['category','title','source_ip']){let cell=row.insertCell();cell.textContent=alert[key]??''}let state=row.insertCell();state.append(badge(alert.status,'state'));let action=row.insertCell();let btn=document.createElement('button');btn.className='action-btn';btn.textContent=alert.status==='resolved'?'Resolved':alert.status==='investigating'?'Investigating':'Resolve';btn.disabled=alert.status==='resolved';btn.addEventListener('click',()=>closeAlert(alert.id));action.append(btn);return row});$('alerts').replaceChildren(...rows)}
+let events=await api('/api/events');let feed=events.slice(0,5).map(ev=>{let item=document.createElement('div');item.className='activity-item';let bullet=document.createElement('i');bullet.className='activity-bullet';let copy=document.createElement('div');copy.className='activity-copy';copy.textContent=(ev.event_type||'Event')+' · '+(ev.status||'unknown')+' · '+(ev.source_ip||'unknown source');let small=document.createElement('small');small.textContent=stamp(ev.created_at);copy.append(small);item.append(bullet,copy);return item});$('activity').replaceChildren(...(feed.length?feed:[Object.assign(document.createElement('div'),{className:'empty',textContent:'No recent events yet.'})]));
+}catch(e){localStorage.removeItem('soc_token');$('login').classList.remove('hidden');$('appbar').classList.add('hidden');$('app').classList.add('hidden');$('err').textContent='Session expired. Please sign in again.'}}
+async function closeAlert(id){try{await api('/api/alerts/'+id+'/status',{method:'POST',body:JSON.stringify({status:'resolved'})});refresh()}catch(e){alert(e.message)}}
+function targetKind(v){return /^(https?:\/\/|www\.)/i.test(v)?'url':'ip_or_host'}
+async function sendEvent(e){e.preventDefault();let target=$('ip').value.trim();if(!target){$('ip').focus();return}try{let d=await api('/api/events',{method:'POST',body:JSON.stringify({source_ip:target,event_type:$('type').value,status:$('status').value,action:$('action').value,message:$('message').value+' [target_type:'+targetKind(target)+']'})});alert(d.detected?'Threat detected and alert created.':'Event ingested.');refresh()}catch(x){alert(x.message)}}
 if(tok)show();
 </script>
 </body>
