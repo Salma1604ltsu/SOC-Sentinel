@@ -14,10 +14,14 @@ from sqlalchemy.orm import declarative_base, sessionmaker, Session
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_URL = os.getenv("DATABASE_URL", "sqlite:///./soc_sentinel.db")
+if DB_URL.startswith("postgres://"):
+    DB_URL = DB_URL.replace("postgres://", "postgresql+psycopg://", 1)
+elif DB_URL.startswith("postgresql://"):
+    DB_URL = DB_URL.replace("postgresql://", "postgresql+psycopg://", 1)
 if DB_URL.startswith("sqlite"):
     engine = create_engine(DB_URL, connect_args={"check_same_thread": False})
 else:
-    engine = create_engine(DB_URL)
+    engine = create_engine(DB_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 Base = declarative_base()
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")
@@ -55,7 +59,11 @@ class Alert(Base):
 Base.metadata.create_all(engine)
 
 app = FastAPI(title="SOC Sentinel", version="1.0.0")
-app.add_middleware(CORSMiddleware, allow_origins=["https://salma1604ltsu.github.io", "http://localhost:8000", "http://127.0.0.1:8000"], allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
+cors_origins = [origin.strip() for origin in os.getenv(
+    "CORS_ORIGINS",
+    "https://salma1604ltsu.github.io,http://localhost:8000,http://127.0.0.1:8000"
+).split(",") if origin.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=cors_origins, allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
 
 class Login(BaseModel):
     email: str
@@ -77,8 +85,10 @@ def db():
     finally: s.close()
 
 def seed(s: Session):
-    if not s.query(User).filter_by(email="analyst@soc.local").first():
-        s.add(User(email="analyst@soc.local", password_hash=pwd.hash("ChangeMe123!"), role="analyst"))
+    demo_email = os.getenv("DEMO_ADMIN_EMAIL", "analyst@soc.local").strip().lower()
+    demo_password = os.getenv("DEMO_ADMIN_PASSWORD", "ChangeMe123!")
+    if not s.query(User).filter_by(email=demo_email).first():
+        s.add(User(email=demo_email, password_hash=pwd.hash(demo_password), role="analyst"))
         s.commit()
 
 def token(user: User):
