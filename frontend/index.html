@@ -41,7 +41,7 @@ main{max-width:1440px;margin:auto;padding:32px 36px 60px}.dashboard-head{display
 </head>
 <body>
 <header class="topbar"><div class="brand"><div class="shield">✦</div><div>SOC <span>SENTINEL</span></div></div><div class="top-status"><i class="dot"></i> SYSTEM ONLINE</div></header>
-<section id="login" class="login-wrap"><div class="login-card">
+<section id="login" class="login-wrap hidden"><div class="login-card">
 <div class="cyber-tag"><i></i> Secure SOC Access</div><div class="kicker">Security Operations Center</div>
 <h1>Welcome back, analyst</h1><p class="subtitle">Sign in to monitor security events, investigate alerts, and manage incident response.</p>
 <form onsubmit="login(event)"><div class="field"><label for="email">WORK EMAIL</label><input id="email" type="email" autocomplete="username" placeholder="analyst@soc.local" required></div>
@@ -50,8 +50,8 @@ main{max-width:1440px;margin:auto;padding:32px 36px 60px}.dashboard-head{display
 <div class="demo"><strong>Demo analyst account</strong><br>Use the preconfigured local analyst account for portfolio demonstrations.<button type="button" onclick="fillDemo()">Fill demo credentials</button></div>
 <div class="security-lines"><span>◉ <b>24/7</b> Monitoring</span><span>◉ <b>JWT</b> Protected</span></div><div class="secure">Authenticated access · SOC Sentinel</div>
 </div></section>
-<header id="appbar" class="topbar hidden"><div class="brand"><div class="shield">✦</div><div>SOC <span>SENTINEL</span></div></div><div class="head-right"><span class="live-label"><i class="dot"></i> LIVE MONITORING</span><button class="logout" onclick="logout()">Logout</button></div></header>
-<main id="app" class="hidden">
+<header id="appbar" class="topbar"><div class="brand"><div class="shield">✦</div><div>SOC <span>SENTINEL</span></div></div><div class="head-right"><span class="live-label"><i class="dot"></i> LIVE MONITORING</span><button class="logout" onclick="logout()">Logout</button></div></header>
+<main id="app">
 <div class="dashboard-head"><div><div class="kicker">Overview / Security posture</div><h1>Security Operations Dashboard</h1><div class="muted">Monitor incoming events, prioritize threats, and manage incident response.</div></div><div class="head-right"><span class="live-label"><i class="dot"></i> API CONNECTED</span></div></div>
 <div class="grid">
 <div class="card metric-card"><div class="metric-top">Total events <span class="metric-icon">⌁</span></div><div id="events" class="metric">—</div><div class="metric-note">Events received by the platform</div></div>
@@ -67,7 +67,7 @@ main{max-width:1440px;margin:auto;padding:32px 36px 60px}.dashboard-head{display
 <form onsubmit="sendEvent(event)"><div class="form-grid"><input id="ip" aria-label="Target IP or URL" placeholder="Target IP / URL" value="192.0.2.10" required><input id="type" aria-label="Event type" placeholder="Event type" value="authentication"></div>
 <div class="form-grid" style="margin-top:11px"><input id="status" aria-label="Event status" placeholder="Status" value="failed"><input id="action" aria-label="Event action" placeholder="Action" value="login"></div>
 <input id="message" aria-label="Event details" style="margin-top:11px" placeholder="Message / request details">
-<div class="form-footer"><span class="muted">Synthetic / authorized lab data only.</span><button class="primary" type="submit">Analyze event →</button></div></form>
+<div class="form-footer"><span class="muted">Synthetic / authorized lab data only.</span><button class="primary" type="button" disabled>Login required to ingest events</button></div></form>
 </section>
 </div>
 <section class="card activity-card"><div class="card-head"><div><h2 class="section-title">Analyst activity</h2><div class="section-sub">Latest events submitted to the monitoring platform.</div></div><span class="queue-count">Recent events</span></div><div id="activity" class="activity-list"><div class="empty">Loading recent activity…</div></div></section>
@@ -87,13 +87,13 @@ function stamp(value){if(!value)return 'Time unavailable';let d=new Date(value);
 async function refresh(){try{let d=await api('/api/dashboard');$('events').textContent=d.events;$('open').textContent=d.open_alerts;$('critical').textContent=d.critical;$('high').textContent=d.high;
 let a=await api('/api/alerts');$('queueCount').textContent=a.length+' alerts';
 if(!a.length){let tr=document.createElement('tr');tr.innerHTML='<td colspan="6" class="empty">No alerts yet. Submit a lab event to get started.</td>';$('alerts').replaceChildren(tr)}else{
-const rows=a.map(alert=>{const row=document.createElement('tr');let sev=row.insertCell();sev.append(badge(alert.severity,'severity'));for(const key of ['category','title','source_ip']){let cell=row.insertCell();cell.textContent=alert[key]??''}let state=row.insertCell();state.append(badge(alert.status,'state'));let action=row.insertCell();let btn=document.createElement('button');btn.className='action-btn';btn.textContent=alert.status==='resolved'?'Resolved':alert.status==='investigating'?'Investigating':'Resolve';btn.disabled=alert.status==='resolved';btn.addEventListener('click',()=>closeAlert(alert.id));action.append(btn);return row});$('alerts').replaceChildren(...rows)}
+const rows=a.map(alert=>{const row=document.createElement('tr');let sev=row.insertCell();sev.append(badge(alert.severity,'severity'));for(const key of ['category','title','source_ip']){let cell=row.insertCell();cell.textContent=alert[key]??''}let state=row.insertCell();state.append(badge(alert.status,'state'));let action=row.insertCell();let btn=document.createElement('button');btn.className='action-btn';btn.textContent='Read-only';btn.disabled=true;btn.title='Public dashboard is read-only';action.append(btn);return row});$('alerts').replaceChildren(...rows)}
 let events=await api('/api/events');let feed=events.slice(0,5).map(ev=>{let item=document.createElement('div');item.className='activity-item';let bullet=document.createElement('i');bullet.className='activity-bullet';let copy=document.createElement('div');copy.className='activity-copy';copy.textContent=(ev.event_type||'Event')+' · '+(ev.status||'unknown')+' · '+(ev.source_ip||'unknown source');let small=document.createElement('small');small.textContent=stamp(ev.created_at);copy.append(small);item.append(bullet,copy);return item});$('activity').replaceChildren(...(feed.length?feed:[Object.assign(document.createElement('div'),{className:'empty',textContent:'No recent events yet.'})]));
-}catch(e){localStorage.removeItem('soc_token');$('login').classList.remove('hidden');$('appbar').classList.add('hidden');$('app').classList.add('hidden');$('err').textContent='Session expired. Please sign in again.'}}
+}catch(e){$('queueCount').textContent='API unavailable';$('alerts').innerHTML='<tr><td colspan="6" class="empty">Backend unavailable. Please try again later.</td></tr>'; $('activity').textContent='Unable to load live events.'}}
 async function closeAlert(id){try{await api('/api/alerts/'+id+'/status',{method:'POST',body:JSON.stringify({status:'resolved'})});refresh()}catch(e){alert(e.message)}}
 function targetKind(v){return /^(https?:\/\/|www\.)/i.test(v)?'url':'ip_or_host'}
 async function sendEvent(e){e.preventDefault();let target=$('ip').value.trim();if(!target){$('ip').focus();return}try{let d=await api('/api/events',{method:'POST',body:JSON.stringify({source_ip:target,event_type:$('type').value,status:$('status').value,action:$('action').value,message:$('message').value+' [target_type:'+targetKind(target)+']'})});alert(d.detected?'Threat detected and alert created.':'Event ingested.');refresh()}catch(x){alert(x.message)}}
-if(tok)show();
+show();
 </script>
 </body>
 </html>
