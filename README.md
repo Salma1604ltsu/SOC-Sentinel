@@ -68,3 +68,15 @@ This project is intended for learning and portfolio demonstration. The threat de
 
 ## License
 MIT
+
+
+## GitHub Pages frontend + hosted API
+
+The static dashboard frontend lives in `frontend/` and is deployed to GitHub Pages by `.github/workflows/deploy-pages.yml` whenever frontend files change on `main`.
+
+1. In GitHub, open **Settings → Pages** and set the build/deployment source to **GitHub Actions**.
+2. Deploy the FastAPI backend separately using the included Dockerfile and `render.yaml` (or another ASGI host).
+3. After the backend is live, edit `frontend/config.js` and set `window.SOC_API_BASE` to the backend's HTTPS origin, then commit the change.
+4. The frontend uses that API origin for login, dashboard metrics, event ingestion, alerts and event history.
+
+GitHub Pages hosts only static files; it does not run FastAPI or the database. Keep the backend URL public over HTTPS and configure backend CORS to allow your GitHub Pages origin before using the dashboard. Do not put secrets in `frontend/config.js`.
