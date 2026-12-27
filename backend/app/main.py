@@ -55,7 +55,7 @@ class Alert(Base):
 Base.metadata.create_all(engine)
 
 app = FastAPI(title="SOC Sentinel", version="1.0.0")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["https://salma1604ltsu.github.io", "http://localhost:8000", "http://127.0.0.1:8000"], allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
 
 class Login(BaseModel):
     email: str
