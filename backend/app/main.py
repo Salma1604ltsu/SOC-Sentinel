@@ -146,7 +146,7 @@ def login(data: Login, s: Session=Depends(db)):
     return {"access_token":token(u),"user":{"email":u.email,"role":u.role}}
 
 @app.get("/api/dashboard")
-def dashboard(_: User=Depends(current_user), s: Session=Depends(db)):
+def dashboard(s: Session=Depends(db)):
     return {
       "events":s.query(Event).count(),
       "open_alerts":s.query(Alert).filter(Alert.status=="open").count(),
@@ -155,7 +155,7 @@ def dashboard(_: User=Depends(current_user), s: Session=Depends(db)):
     }
 
 @app.get("/api/alerts")
-def alerts(_: User=Depends(current_user), s: Session=Depends(db)):
+def alerts(s: Session=Depends(db)):
     rows=s.query(Alert).order_by(Alert.id.desc()).limit(100).all()
     return [{"id":a.id,"severity":a.severity,"category":a.category,"title":a.title,"source_ip":a.source_ip,"status":a.status,"evidence":a.evidence,"created_at":a.created_at.isoformat()} for a in rows]
 
@@ -173,7 +173,7 @@ def create_event(data:EventIn, _:User=Depends(current_user), s:Session=Depends(d
     return {"event_id":e.id,"alert_id":a.id if a else None,"detected":bool(a)}
 
 @app.get("/api/events")
-def events(_:User=Depends(current_user), s:Session=Depends(db)):
+def events(s:Session=Depends(db)):
     rows=s.query(Event).order_by(Event.id.desc()).limit(100).all()
     return [{"id":e.id,"source_ip":e.source_ip,"event_type":e.event_type,"action":e.action,"status":e.status,"message":e.message,"created_at":e.created_at.isoformat()} for e in rows]
 
