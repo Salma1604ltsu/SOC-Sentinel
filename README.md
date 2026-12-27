@@ -80,3 +80,19 @@ The static dashboard frontend lives in `frontend/` and is deployed to GitHub Pag
 4. The frontend uses that API origin for login, dashboard metrics, event ingestion, alerts and event history.
 
 GitHub Pages hosts only static files; it does not run FastAPI or the database. Keep the backend URL public over HTTPS and configure backend CORS to allow your GitHub Pages origin before using the dashboard. Do not put secrets in `frontend/config.js`.
+
+
+## Deploy the API on Railway
+
+1. Create a Railway project and choose **Deploy from GitHub Repo**, then select `Salma1604ltsu/SOC-Sentinel`.
+2. Railway will use the root `Dockerfile` and `railway.json`. Generate a public HTTPS domain for the service.
+3. Set these service variables in Railway:
+   - `SECRET_KEY`: a long, random secret (do not reuse the development default).
+   - `ACCESS_TOKEN_EXPIRE_MINUTES`: `60`.
+   - `DATABASE_URL`: use a Railway PostgreSQL database URL for persistent data; SQLite in the container is not durable across redeploys.
+4. After the service is healthy, open `https://YOUR-RAILWAY-DOMAIN/health` and confirm it returns JSON with status `ok`.
+5. Update `frontend/config.js` so `window.SOC_API_BASE` is the Railway HTTPS origin, without a trailing slash. Commit the change; GitHub Pages will redeploy automatically.
+
+The frontend API client already uses `SOC_API_BASE` for login and authenticated API calls. The backend CORS allowlist includes the GitHub Pages origin.
+
+**Demo account caution:** the repository seeds `analyst@soc.local` / `ChangeMe123!` for portfolio testing. Replace this demo-account behavior before using the service with real users or sensitive data.
